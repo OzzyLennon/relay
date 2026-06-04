@@ -38,7 +38,7 @@ export function buildContextPrompt(
   systemPrompt?: string | null,
 ): string {
   const parts: string[] = [];
-  if (systemPrompt && systemPrompt.trim()) {
+  if (typeof systemPrompt === 'string' && systemPrompt.trim()) {
     parts.push(`[系统提示 / system prompt]\n${systemPrompt.trim()}\n[/系统提示]`);
   }
   if (history.length) {
@@ -119,12 +119,14 @@ export async function runAgent(
     };
 
     const timeoutHandle = setTimeout(() => {
+      console.error('[TRACE] runAgent TIMEOUT FIRED', { agentId: agent.id, timeoutMs: opts.timeoutMs });
       if (!done) {
         timedOut = true;
         logger.warn('agent:timeout', { agent_id: agent.id, timeout_ms: opts.timeoutMs });
         finish({ fullOutput: '' });
       }
     }, opts.timeoutMs);
+    console.error('[TRACE] runAgent timeout scheduled', { agentId: agent.id, timeoutMs: opts.timeoutMs, willFireAt: new Date(Date.now() + opts.timeoutMs).toISOString() });
 
     const acHandler = () => {
       if (!done) {
@@ -161,6 +163,10 @@ export async function runAgent(
           : fileOutput || fullOutput;
         finish({ exitCode: code ?? null, fullOutput: combinedOutput });
       }
+    });
+
+    child.on('spawn', () => {
+      logger.info('agent:child_spawned', { agent_id: agent.id, pid: child.pid });
     });
 
     let fullOutput = '';
@@ -272,8 +278,16 @@ export async function runAgentWithRetry(
         return { ...result, retries, output: result.fullOutput };
       }
 
+      // Don't retry on timeout — the same operation would just hit the
+      // same wall again, leaving the user staring at "思考中" for
+      // `maxRetries × timeoutMs` (default 2 × 60s = 2 minutes extra).
+      if (result.timedOut) {
+        await hooks?.onComplete?.(result, retries + 1);
+        return { ...result, retries, output: result.fullOutput };
+      }
+
       const failed = result.exitCode !== 0 && result.exitCode !== null;
-      if (!failed && !result.timedOut) {
+      if (!failed) {
         await hooks?.onComplete?.(result, retries + 1);
         return { ...result, retries, output: result.fullOutput };
       }

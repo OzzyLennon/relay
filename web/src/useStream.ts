@@ -1,5 +1,6 @@
 import { useEffect, useRef, useState } from 'react';
 import type { StreamEvent } from './types';
+import { getStoredToken } from './auth';
 
 export type StreamStatus = 'connecting' | 'connected' | 'reconnecting' | 'closed';
 
@@ -49,7 +50,14 @@ export function useStream(projectId: string | null, handlers: StreamHandlers): U
 
     const connect = () => {
       if (manuallyClosedRef.current) return;
-      const es = new EventSource(`/projects/${projectId}/stream`);
+      // EventSource cannot set custom headers, so we pass the JWT via the
+      // `?token=` query parameter. Server-side stream middleware accepts
+      // this as a fallback when the Authorization header is missing.
+      const token = getStoredToken() ?? '';
+      const url = token
+        ? `/projects/${projectId}/stream?token=${encodeURIComponent(token)}`
+        : `/projects/${projectId}/stream`;
+      const es = new EventSource(url);
       esRef.current = es;
 
       es.addEventListener('open', () => {

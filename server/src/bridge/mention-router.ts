@@ -124,6 +124,14 @@ export async function dispatchMentions(
     logger.info('dispatch:no_mentions', { projectId, message_id: userMessage.id });
     return;
   }
+  logger.info('dispatch:will_run', {
+    projectId,
+    message_id: userMessage.id,
+    target_count: targets.length,
+    target_names: targets.map((a) => a.name),
+    timeout_seconds: project.timeoutSeconds,
+    max_retries: project.maxRetries,
+  });
 
   const allMessages = messagesRepo.listByProject(projectId, 500);
   const latestSummary = summariesRepo.latest(projectId);

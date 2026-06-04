@@ -8,6 +8,7 @@ export default defineConfig({
     host: true,
     proxy: {
       '/api': 'http://localhost:4000',
+      '/auth': 'http://localhost:4000',
       '/projects': 'http://localhost:4000',
     },
   },

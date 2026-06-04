@@ -5,11 +5,19 @@ import { projectsRepo } from '../projects/projects.repo.js';
 
 function authMiddleware(req: Request, res: Response, next: NextFunction): void {
   const authHeader = req.headers.authorization;
-  if (!authHeader?.startsWith('Bearer ')) {
+  let token: string | undefined;
+  if (authHeader?.startsWith('Bearer ')) {
+    token = authHeader.slice(7);
+  } else if (typeof req.query.token === 'string' && req.query.token.length > 0) {
+    // EventSource cannot set custom headers, so we also accept the JWT
+    // via the `?token=` query parameter for SSE endpoints. The query string
+    // is not echoed back in the request log (`req.path` only).
+    token = req.query.token;
+  }
+  if (!token) {
     res.status(401).json({ error: 'Unauthorized' });
     return;
   }
-  const token = authHeader.slice(7);
   try {
     const payload = verifyToken(token);
     req.userId = payload.userId;

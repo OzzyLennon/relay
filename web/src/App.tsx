@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useState } from 'react';
 import { api } from './api';
+import { bootstrapAuth } from './auth';
 import { useStream, buildStreamingPlaceholder } from './useStream';
 import type { Project, Agent, Message, AgentPreset, StreamEvent, ContextUsage, Summary, Goal, McpServerConfig } from './types';
 import type { StreamHandlers } from './useStream';
@@ -24,11 +25,23 @@ export function App() {
   const [replyTo, setReplyTo] = useState<{ id: string; senderName: string; content: string } | null>(null);
   const [goals, setGoals] = useState<Goal[]>([]);
   const [showGoalPanel, setShowGoalPanel] = useState(false);
+  const [authReady, setAuthReady] = useState(false);
+  const [authError, setAuthError] = useState<string | null>(null);
 
   useEffect(() => {
+    bootstrapAuth()
+      .then(() => setAuthReady(true))
+      .catch((err: unknown) => {
+        console.error('Auth bootstrap failed:', err);
+        setAuthError(err instanceof Error ? err.message : String(err));
+      });
+  }, []);
+
+  useEffect(() => {
+    if (!authReady) return;
     api.listProjects().then(setProjects).catch(console.error);
     api.listPresets().then(setPresets).catch(console.error);
-  }, []);
+  }, [authReady]);
 
   useEffect(() => {
     if (!selectedProjectId) {
@@ -203,6 +216,30 @@ export function App() {
     if (!selectedProjectId) return;
     await api.deleteAgent(selectedProjectId, agentId);
     setAgents((prev) => prev.filter((a) => a.id !== agentId));
+  }
+
+  if (authError) {
+    return (
+      <div className="app">
+        <div className="empty">
+          <h2>认证失败</h2>
+          <p>{authError}</p>
+          <p style={{ fontSize: '12px', color: '#888', marginTop: '16px' }}>
+            检查 server 是不是在 :4000 跑着
+          </p>
+        </div>
+      </div>
+    );
+  }
+
+  if (!authReady) {
+    return (
+      <div className="app">
+        <div className="empty">
+          <h2>正在连接…</h2>
+        </div>
+      </div>
+    );
   }
 
   return (

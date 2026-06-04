@@ -1,4 +1,5 @@
 import type { Project, Agent, Message, AgentPreset, ContextUsage, Summary, AgentType, Goal, Skill, McpServerConfig } from './types';
+import { getStoredToken, clearAuth } from './auth';
 
 class ApiError extends Error {
   constructor(public status: number, public body: unknown) {
@@ -7,15 +8,17 @@ class ApiError extends Error {
 }
 
 async function request<T>(path: string, options: RequestInit = {}): Promise<T> {
-  const res = await fetch(path, {
-    ...options,
-    headers: {
-      'Content-Type': 'application/json',
-      ...(options.headers ?? {}),
-    },
-  });
+  const token = getStoredToken();
+  const headers: Record<string, string> = {
+    'Content-Type': 'application/json',
+    ...(options.headers as Record<string, string> | undefined ?? {}),
+  };
+  if (token) headers['Authorization'] = `Bearer ${token}`;
+
+  const res = await fetch(path, { ...options, headers });
   if (!res.ok) {
     const body = await res.json().catch(() => null);
+    if (res.status === 401) clearAuth();
     throw new ApiError(res.status, body);
   }
   if (res.status === 204) return undefined as T;

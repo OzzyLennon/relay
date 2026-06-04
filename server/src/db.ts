@@ -49,6 +49,15 @@ const DEFAULT_SKILLS_DATA: Array<{ name: string; description: string; category: 
   },
 ];
 
+function ensureColumn(db: SqlJsDatabase, table: string, column: string, definition: string): void {
+  const info = db.exec(`PRAGMA table_info(${table})`)[0];
+  if (!info) return;
+  const exists = info.values.some((row) => row[1] === column);
+  if (exists) return;
+  db.run(`ALTER TABLE ${table} ADD COLUMN ${column} ${definition}`);
+  logger.info('db:column_added', { table, column, definition });
+}
+
 function seedSkillsInline(db: SqlJsDatabase): void {
   const existing = db.exec('SELECT COUNT(*) FROM skills');
   if ((existing[0]?.values[0]?.[0] as number) > 0) return;
@@ -103,6 +112,8 @@ export async function initDb(): Promise<SqlJsDatabase> {
       summarize_trigger     REAL NOT NULL DEFAULT 0.70,
       timeout_seconds      INTEGER NOT NULL DEFAULT 60,
       max_retries          INTEGER NOT NULL DEFAULT 2,
+      enable_project_context INTEGER NOT NULL DEFAULT 1,
+      user_id               TEXT,
       created_at            INTEGER NOT NULL,
       updated_at            INTEGER NOT NULL
     )
@@ -120,6 +131,8 @@ export async function initDb(): Promise<SqlJsDatabase> {
       avatar        TEXT,
       system_prompt TEXT,
       type          TEXT NOT NULL DEFAULT 'general',
+      user_id       TEXT,
+      mcp_servers   TEXT NOT NULL DEFAULT '[]',
       created_at    INTEGER NOT NULL,
       FOREIGN KEY (project_id) REFERENCES projects(id) ON DELETE CASCADE
     )

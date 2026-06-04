@@ -23,6 +23,9 @@ export interface Agent {
 }
 
 function rowToAgent(v: unknown[]): Agent {
+  // Schema column order (must match CREATE TABLE / addColumnIfMissing in db.ts):
+  //   0:id, 1:project_id, 2:name, 3:kind, 4:command, 5:args_template,
+  //   6:cwd, 7:avatar, 8:created_at, 9:system_prompt, 10:type, 11:user_id, 12:mcp_servers
   let mcpServers: McpServerConfig[] = [];
   try { mcpServers = JSON.parse(v[12] as string ?? '[]'); } catch { mcpServers = []; }
   return {

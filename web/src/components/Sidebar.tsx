@@ -32,7 +32,7 @@ export function Sidebar({ projects, selectedId, onSelect, onCreate, onDelete }: 
   return (
     <aside className="sidebar">
       <div className="sidebar-header">
-        <h1>Hub</h1>
+        <h1>Relay</h1>
         <button className="btn-icon" onClick={() => setShowNew((v) => !v)} title="新建项目">+</button>
       </div>
 
