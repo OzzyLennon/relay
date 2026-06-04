@@ -1,0 +1,13 @@
+{
+  "id": "echo-greets-back",
+  "description": "Verify echo agent finishes successfully and the dispatch flow injects project context",
+  "agent": "echo",
+  "prompt": "hello from eval",
+  "timeoutSeconds": 15,
+  "expect": [
+    { "type": "success", "description": "agent finished without error" },
+    { "type": "contains", "value": "以下是项目「", "description": "context template must be injected" },
+    { "type": "regex", "pattern": "eval-\\d{4}-\\d{2}-\\d{2}", "description": "auto-generated project name should appear" },
+    { "type": "timeout_within", "seconds": 10, "description": "echo should be near-instant" }
+  ]
+}

@@ -1,0 +1,13 @@
+{
+  "id": "echo-long-payload",
+  "description": "Verify echo agent handles a longer prompt without timing out",
+  "agent": "echo",
+  "prompt": "the quick brown fox jumps over the lazy dog 0123456789 the quick brown fox jumps over the lazy dog 0123456789 the quick brown fox jumps over the lazy dog 0123456789",
+  "timeoutSeconds": 15,
+  "expect": [
+    { "type": "success" },
+    { "type": "contains", "value": "以下是项目「", "description": "context template must be injected" },
+    { "type": "min_output_chars", "chars": 30, "description": "context header alone is > 30 chars" },
+    { "type": "max_retries", "count": 0, "description": "first attempt should succeed (no retries needed)" }
+  ]
+}

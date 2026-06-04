@@ -1,0 +1,14 @@
+{
+  "id": "echo-case-insensitive",
+  "description": "Verify case-sensitive vs case-insensitive contains and not_contains checks behave correctly",
+  "agent": "echo",
+  "prompt": "MixedCase Output",
+  "timeoutSeconds": 15,
+  "expect": [
+    { "type": "success" },
+    { "type": "contains", "value": "eval", "caseSensitive": true, "description": "exact lowercase 'eval' must be in project name" },
+    { "type": "contains", "value": "EVAL", "caseSensitive": false, "description": "case-insensitive match for 'EVAL' must pass (matches 'eval')" },
+    { "type": "not_contains", "value": "ABSENT-STRING", "caseSensitive": true, "description": "case-sensitive not_contains must pass for an absent substring" },
+    { "type": "not_contains", "value": "absent-string", "caseSensitive": false, "description": "case-insensitive not_contains must also pass for an absent substring" }
+  ]
+}

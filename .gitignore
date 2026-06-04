@@ -1,0 +1,34 @@
+# ───── OS junk ─────
+.DS_Store
+Thumbs.db
+desktop.ini
+ehthumbs.db
+$RECYCLE.BIN/
+
+# ───── IDE / editor ─────
+.vscode/
+.idea/
+*.swp
+*.swo
+*~
+.project
+.classpath
+.settings/
+
+# ───── Env / secrets (root-level; subdirs have their own) ─────
+.env
+.env.local
+.env.*.local
+
+# ───── Logs ─────
+*.log
+logs/
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+
+# ───── Test artifacts (root-level; per-subdir rules in their own .gitignore) ─────
+coverage/
+*.lcov
+eval-report.json
+.goal-state/

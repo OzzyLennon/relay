@@ -1,0 +1,44 @@
+# Normalize line endings for cross-platform collaboration.
+# By default, text files are checked out as LF on every OS but the original
+# CRLF in working trees is preserved on Windows checkouts of Windows-created files.
+* text=auto eol=lf
+
+# Explicit LF for code/markup that must stay LF
+*.js        text eol=lf
+*.jsx       text eol=lf
+*.ts        text eol=lf
+*.tsx       text eol=lf
+*.mjs       text eol=lf
+*.cjs       text eol=lf
+*.json      text eol=lf
+*.jsonc     text eol=lf
+*.md        text eol=lf
+*.mdx       text eol=lf
+*.yml       text eol=lf
+*.yaml      text eol=lf
+*.css       text eol=lf
+*.scss      text eol=lf
+*.html      text eol=lf
+*.xml       text eol=lf
+*.sh        text eol=lf
+*.gitignore text eol=lf
+*.env*      text eol=lf
+LICENSE     text eol=lf
+
+# Shell scripts with shebangs must keep LF
+*.bat       text eol=crlf
+*.cmd       text eol=crlf
+*.ps1       text eol=crlf
+
+# Binary assets
+*.png  binary
+*.jpg  binary
+*.jpeg binary
+*.gif  binary
+*.ico  binary
+*.webp binary
+*.pdf  binary
+*.zip  binary
+*.gz   binary
+*.tar  binary
+*.7z   binary
